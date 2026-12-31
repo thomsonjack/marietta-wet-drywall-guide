@@ -1,0 +1,20 @@
+name: Deploy Pages
+on: [push, workflow_dispatch]
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  deploy:
+    environment: github-pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p _site _extract
+          unzip -o github-site.zip -d _extract
+          SRC=$(dirname "$(find _extract -name index.html | head -n 1)")
+          cp -r "$SRC"/. _site/
+          ls -R _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _site}
+      - id: deployment
+        uses: actions/deploy-pages@v4
